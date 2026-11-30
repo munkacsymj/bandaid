@@ -1,0 +1,62 @@
+Celestron Origin (RASA 6, f/2.2, 335 mm focal length; Origin678C camera)
+
+Profile status: FIRST DRAFT. Values marked provisional below need checking
+against real data before the profile is trusted for science.
+
+Source of the header keywords: raw Light frames from firmware
+"Origin 1.4.6084" (CREATOR keyword), taken 2026-08-29 at ISO 100, 10 s.
+
+Raw Light frame header (firmware 1.4.6084), abridged:
+  BITPIX  = 16, BZERO = 32768               unsigned 16-bit data
+  NAXIS1  = 3856, NAXIS2 = 2180
+  CREATOR = 'Origin 1.4.6084'                "<model> <firmware>"
+  DATE-OBS= '2026-08-29T20:43:43'            start of exposure, LOCAL time
+  TIMEZONE= '-0400   '                       local UTC offset, +/-HHMM
+  EXPTIME = 10.
+  ISOSPEED= 100
+  EGAIN   = 2.793                            "True gain (e- per ADU)", see below
+  CAMERA  = 'Origin678C-<serial>'            used as system_id
+  XPIXSZ  = 2., YPIXSZ = 2.                  microns
+  FOCALLEN= 335.
+  TELESCOP= 'RASA6   '
+  MOUNT   = 'Origin  '                       used for instrument detection
+  LATITUDE, LONGITUD                         GPS; longitude is east-positive
+                                             (the header comments have the two
+                                             descriptions swapped)
+  ALTITUDE= 0.                               not a real elevation
+  RA, DEC, EQUINOX = 2000.                   mount pointing, J2000, degrees
+  CRVAL1/2, CRPIX1/2, CDELT1/2, CROTA1/2     approximate WCS from the mount
+  AIRMASS, OBJECT, FILTER = 'Clear', BAYERPAT = 'GBRG'
+
+Choices made in profile.json:
+- Detection: header_match is MOUNT == "Origin". CREATOR would be more
+  specific, but it carries the firmware version and the rules are exact
+  string matches.
+- Time: obs_time_zone = "local". DATE-OBS carries no offset, and the
+  header_map directives cannot join DATE-OBS with TIMEZONE, so the caller
+  converts TIMEZONE to hours (-0400 -> -4.0) and passes it as time_zone in
+  the user metadata. Older firmware (1.1.4233) had no TIMEZONE keyword.
+- Pointing: header_frame "fk5" with header_equinox "J2000", from EQUINOX.
+- Bayer: GBRG, top-down. A master flat confirms green sits on the diagonal
+  of each 2x2 cell (means 39935 and 39962 at (0,0) and (1,1), against 23754
+  and 28230 at (0,1) and (1,0)).
+- Plate scale: 2.0 um / 335 mm = 1.2315 arcsec/pixel, matching CDELT.
+- adc_depth: 16. The sensor ADC is believed to be 12-bit, but pixel values
+  are not multiples of 16, so the file is not a simple 12-bit x 16 scaling.
+
+Provisional values:
+- egain (0.175): the header EGAIN cannot be e-/ADU in file units. With
+  EGAIN = 2.793 the shot noise of ~840 ADU of sky would have a variance of
+  about 300 ADU^2, but the difference of two consecutive frames gives about
+  8700 ADU^2 (green channel). That puts the gain at no more than about
+  0.1 e-/ADU plus a read-noise term. 0.175 = EGAIN/16 assumes EGAIN is in
+  12-bit units, and is only for ISO 100 since EGAIN changes with ISO. Needs a
+  photon-transfer measurement per Bayer channel, as was done for the Seestar.
+- largest_usable_adu_value (50000): not measured. Raw frames reach 65535.
+  This is the raw-frame limit; flat-fielding lowers it per color (handled
+  outside the profile).
+- photometry_faint_mag_limit (16.0) and max_plane_rms_pix (1.5): starting
+  guesses. The aperture is ~3x the Seestar's (about 2.4 mag deeper), and the
+  pixels are about half the angular size, so centroid scatter in pixels is
+  larger. Tune on sample data.
+- No star flaggers: the Seestar core-replacement flagger does not apply.
