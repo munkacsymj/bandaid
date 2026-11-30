@@ -27,7 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     for raw Light frames. Its `DATE-OBS` is local time, so it needs `time_zone`
     in the user metadata (the frame's `TIMEZONE` keyword, in hours). Its gain,
     saturation level and photometry limits are provisional; see
-    `meta_json_files/Origin/notes.txt`.
+    `meta_json_files/Origin/notes.txt`. It covers firmware 1.4.x only: frames
+    from firmware 1.0.x, which apply per-colour white balance, are not
+    detected as Origin frames.
 - Instrument profiles can say what the header time marks: `obs_time_marks`
     (`"start"`, `"middle"`, `"end"`) and `obs_time_zone` (`"utc"`, `"local"`,
     with the observer's `time_zone` in the user metadata). `tzdata` is a new
