@@ -41,22 +41,54 @@ Choices made in profile.json:
   of each 2x2 cell (means 39935 and 39962 at (0,0) and (1,1), against 23754
   and 28230 at (0,1) and (1,0)).
 - Plate scale: 2.0 um / 335 mm = 1.2315 arcsec/pixel, matching CDELT.
-- adc_depth: 16. The sensor ADC is believed to be 12-bit, but pixel values
-  are not multiples of 16, so the file is not a simple 12-bit x 16 scaling.
+- adc_depth: 16. Every raw Light pixel below 65535 is an exact multiple of
+  25 ADU, in all four colours (checked on 30 frames), so the file is the
+  ADC output scaled by 25, not a 12-bit x 16 scaling. 65535 itself is not a
+  multiple of 25: it is a clip applied after the scaling. Master darks,
+  biases and flats are averages of such frames (NSTACK 12, 9 and 30), which
+  is why they are not quantized.
+- One set of values for all four colours: in firmware 1.4.6084 the bias
+  medians are equal (4989/4989/4989/4986), hot pixels have the same height
+  in every colour, and every colour clips at 65535. Firmware 1.0.4194 was
+  different; see below.
 
 Provisional values:
 - egain (0.175): the header EGAIN cannot be e-/ADU in file units. With
   EGAIN = 2.793 the shot noise of ~840 ADU of sky would have a variance of
   about 300 ADU^2, but the difference of two consecutive frames gives about
-  8700 ADU^2 (green channel). That puts the gain at no more than about
-  0.1 e-/ADU plus a read-noise term. 0.175 = EGAIN/16 assumes EGAIN is in
-  12-bit units, and is only for ISO 100 since EGAIN changes with ISO. Needs a
-  photon-transfer measurement per Bayer channel, as was done for the Seestar.
-- largest_usable_adu_value (50000): not measured. Raw frames reach 65535.
-  This is the raw-frame limit; flat-fielding lowers it per color (handled
-  outside the profile).
+  8700 ADU^2 (green channel). The four colours have different sky levels
+  (about 830, 560 and 460 ADU above the pedestal for G, B and R), and one
+  straight line, variance = sky/gain + read noise^2, fits all four to about
+  3%: gain about 0.17 e-/ADU, read noise about 66 ADU. Fitting each colour
+  without the read-noise term instead gives 0.07-0.09 e-/ADU, wrongly
+  different per colour. 0.175 (first chosen as EGAIN/16) agrees with the fit.
+  ISO 100 only, since the gain changes with ISO. Still needs a
+  photon-transfer measurement.
+- largest_usable_adu_value (50000): raw frames clip at 65535 in all four
+  colours (highest values below the clip: 65400-65500; 5-14 pixels per
+  frame sit exactly on 65535). Linearity near the top is not measured.
+  bandaid compares this value with calibrated data. After subtracting a
+  dark of about 4990 ADU and dividing by a flat that reaches 1.054, a pixel
+  saturated in the raw frame can come out as low as about 57,400, so the
+  value must stay below that until origin2sl passes a per-frame ceiling
+  (origin2sl docs/calibration.md, section 3.5).
 - photometry_faint_mag_limit (16.0) and max_plane_rms_pix (1.5): starting
   guesses. The aperture is ~3x the Seestar's (about 2.4 mag deeper), and the
   pixels are about half the angular size, so centroid scatter in pixels is
   larger. Tune on sample data.
 - No star flaggers: the Seestar core-replacement flagger does not apply.
+
+Older firmware (1.0.4194, 2024 data) does not match this profile:
+- Its frames have only the basic FITS layout keywords plus CREATOR: no
+  MOUNT, so detection fails, and no BAYERPAT, EXPTIME, ISOSPEED or
+  TIMEZONE. 3056 x 2048 pixels: a different sensor.
+- It multiplies every frame (bias, dark and lights) by per-colour
+  white-balance factors, recorded in info.json captureParams (redBalance 78,
+  greenBalance 58, blueBalance 120). Relative to green: blue x2.069 at (0,0),
+  red x1.345 at (1,1), so BGGR. Shown by the bias medians
+  (5997/2898/2899/3896), hot-pixel heights and sky noise.
+- So each colour has its own effective gain (sensor gain / factor) and its
+  own ceiling: green clips at 59384, the others at 65535.
+- Its dark is already bias-subtracted, with negatives clipped to 0.
+A profile for it would need its own detection rule, BGGR, a gain per colour
+and a ceiling per colour.

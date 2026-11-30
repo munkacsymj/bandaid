@@ -10,7 +10,7 @@ the conversion of the local ``DATE-OBS`` to UTC.
 import pytest
 from astropy.io import fits
 
-from bandaid.exceptions import FrameMetadataError
+from bandaid.exceptions import FrameMetadataError, InstrumentDetectionError
 from bandaid.instruments import detect_instrument, load_instrument
 from bandaid.photometry import metadata_from_header
 
@@ -38,7 +38,20 @@ ORIGIN_HEADER = {
     "BAYERPAT": "GBRG",
 }
 
+# A raw Light frame header from firmware 1.0.4194 (2024): nothing but the FITS
+# layout keywords and CREATOR. That firmware applies per-colour white balance,
+# so this profile must not claim its frames.
+OLD_FIRMWARE_HEADER = {
+    "NAXIS1": 3056,
+    "NAXIS2": 2048,
+    "CREATOR": "Origin 1.0.4194",
+}
+
 EXPECTED_PIXSCALE = 1.2315
+
+# Lowest value a raw-saturated pixel (65535) can take after subtracting a
+# ~4990 ADU dark and dividing by a flat that reaches 1.054 (2026 sample).
+LOWEST_CALIBRATED_SATURATED = 57400
 
 
 @pytest.fixture
@@ -69,6 +82,11 @@ class TestOriginProfile:
         header["CREATOR"] = "Origin 9.9.9999"
         assert detect_instrument(header).name == "Origin"
 
+    def test_old_firmware_frame_is_not_detected(self):
+        """Firmware 1.0.x frames have no MOUNT keyword, so nothing claims them."""
+        with pytest.raises(InstrumentDetectionError):
+            detect_instrument(fits.Header(OLD_FIRMWARE_HEADER))
+
     def test_seestar_frame_is_not_an_origin(self):
         """A Seestar header still detects as the Seestar."""
         seestar = fits.Header({"INSTRUME": "Seestar S50"})
@@ -86,6 +104,15 @@ class TestOriginProfile:
         optics = 2.0e-3 / 335.0 * 206264.806
         assert profile.header_map["pixscale"] == pytest.approx(optics, abs=1e-3)
         assert profile.header_map["pixscale"] == pytest.approx(EXPECTED_PIXSCALE)
+
+    def test_one_gain_for_every_colour(self, profile):
+        """Firmware 1.4.x applies no per-colour factors, so egain is one number."""
+        assert isinstance(profile.header_map["egain"], float)
+
+    def test_saturation_level_is_safe_for_calibrated_frames(self, profile):
+        """A raw-saturated pixel can drop to ~57,400 after dark and flat."""
+        level = profile.header_map["largest_usable_adu_value"]
+        assert level < LOWEST_CALIBRATED_SATURATED
 
     def test_runs_no_star_flaggers(self, profile):
         """The Seestar core-replacement flagger does not apply."""
