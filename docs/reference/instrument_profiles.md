@@ -106,7 +106,8 @@ bundled or registered profile with a non-empty `header_match` and returns the on
 that matches; zero or several matches raise `InstrumentDetectionError`, naming the
 header values checked and the candidate profiles. An empty `header_match` (the
 default) means a profile is never
-auto-detected. The bundled `Seestar50` rule is `INSTRUME == "Seestar S50"`.
+auto-detected. The bundled `Seestar50` rule is `INSTRUME == "Seestar S50"`, and the bundled
+`Origin` rule is `MOUNT == "Origin"`.
 
 `prepare_batch` wraps a detection failure in `BatchPrepError`, chaining
 `InstrumentDetectionError`. The single-frame entry points let the bare exception

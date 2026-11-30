@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A first-draft `Origin` instrument profile for the Celestron Origin (RASA 6),
+    for raw Light frames. Its `DATE-OBS` is local time, so it needs `time_zone`
+    in the user metadata (the frame's `TIMEZONE` keyword, in hours). Its gain,
+    saturation level and photometry limits are provisional; see
+    `meta_json_files/Origin/notes.txt`.
 - Instrument profiles can say what the header time marks: `obs_time_marks`
     (`"start"`, `"middle"`, `"end"`) and `obs_time_zone` (`"utc"`, `"local"`,
     with the observer's `time_zone` in the user metadata). `tzdata` is a new

@@ -199,7 +199,7 @@ class TestAvailableInstruments:
         dropping a bundled ``meta_json_files/<name>/profile.json`` is a
         deliberate, reviewed change to this list rather than a silent one.
         """
-        assert set(available_instruments()) == {"Seestar50"}
+        assert set(available_instruments()) == {"Origin", "Seestar50"}
 
     def test_bundled_profiles_have_pairwise_disjoint_header_match_rules(self):
         """
@@ -208,9 +208,8 @@ class TestAvailableInstruments:
         ``register_instrument``'s rule-conflict check only runs inside
         ``register_instrument`` itself; the bundled profiles under
         ``meta_json_files/`` are loaded directly and never pass through it.
-        Today there is only one bundled profile, so this cannot
-        yet fail -- but it pins the invariant that check exists to protect,
-        so a future ``meta_json_files/<Name>/profile.json`` shipped with a
+        It pins the invariant that check exists to protect, so a future
+        ``meta_json_files/<Name>/profile.json`` shipped with a
         ``header_match`` rule copy-pasted from another bundled profile (or
         genuinely overlapping one) fails CI instead of making
         ``detect_instrument`` ambiguous for every user of both telescopes.
