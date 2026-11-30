@@ -442,9 +442,9 @@ class InstrumentProfile(BaseModel, frozen=True):
         *any* rule matches (OR). Empty by default -- **including on the bare
         class default** -- because device identity must be opt-in: a user's
         custom profile that happens to share the Seestar tuning defaults must
-        not accidentally claim to *be* a Seestar. Only the bundled Seestar50
-        profile (``meta_json_files/Seestar50/profile.json``) carries a rule
-        (``INSTRUME == "Seestar S50"``).
+        not accidentally claim to *be* a Seestar. Only the bundled profiles
+        carry rules: Seestar50 (``INSTRUME == "Seestar S50"``) and Origin
+        (``MOUNT == "Origin"``).
     star_flaggers : tuple of str
         Names of the star flaggers to run on every frame, each registered with
         :func:`~bandaid.instruments.register_star_flagger`. A star flagger is
