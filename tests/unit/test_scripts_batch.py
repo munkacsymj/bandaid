@@ -10,11 +10,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 from _helpers import _CONSISTENT_HEADER, _dummy_prep, make_profile
-from aavso_starlist_schema import StarListSet
+from aavso_starlist_schema import SCHEMA_VERSION, StarListSet
 from astropy.table import Table
 
 import bandaid
-from bandaid import scripts
+from bandaid import _version, scripts
 from bandaid.config import PhotometryConfig
 from bandaid.exceptions import (
     CentroidPlaneError,
@@ -104,7 +104,7 @@ class TestProcessBatch:
     def test_one_result_per_frame_with_shared_prep(self, mocker, by_filter):
         """Each frame is processed once with the same shared prep objects."""
         prep = _dummy_prep()
-        user_meta = {"observer": "abc"}
+        user_meta = {"observer": "ABC"}
         process_one_image = mocker.patch(
             "bandaid.scripts.process_one_image",
             return_value=by_filter(),
@@ -555,7 +555,11 @@ class TestProcessBatchToDisk:
     def test_written_file_round_trips_through_starlistset(
         self, patched_process_one_image, tmp_path, by_filter
     ):
-        """The file is a valid StarListSet: one StarList per filter, stars intact."""
+        """
+        The file is a valid StarListSet: one StarList per filter, stars intact.
+
+        It also states the schema version and names bandaid as the software.
+        """
         filters = ("TR", "TG", "TB")
         patched_process_one_image(by_filter(filters))
 
@@ -569,10 +573,12 @@ class TestProcessBatchToDisk:
         text = (tmp_path / "frame1.star").read_text()
         star_list_set = StarListSet.model_validate_json(text)
 
+        assert json.loads(text)["schema_version"] == SCHEMA_VERSION
         assert len(star_list_set.star_lists) == len(filters)
         for star_list in star_list_set.star_lists:
             kept_x = sorted(item.x for item in star_list.staritems)
             assert kept_x == [20.0, 70.0]
+            assert star_list.photometry_software == [f"bandaid {_version.__version__}"]
 
     def test_disk_mode_returns_path_mapping(
         self, patched_process_one_image, tmp_path, by_filter
@@ -914,10 +920,12 @@ class TestProcessBatchToDisk:
 
         Per the NaN contract in `bandaid.photometry.measure_photometry`, an
         edge-of-frame or fully-masked annulus yields NaN; one such star must not
-        poison the frame's QA value.
+        poison the frame's QA value. Its net count is NaN too, since the
+        background is subtracted from it.
         """
         result = by_filter()
         result["TR"]["bkgd_count"] = [np.nan, 7.0]
+        result["TR"]["tot_count"] = [np.nan, 300.0]
         patched_process_one_image(result)
 
         scripts.process_batch(
