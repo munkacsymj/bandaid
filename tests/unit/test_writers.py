@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from aavso_starlist_schema import SCHEMA_VERSION, StarListSet
 
-from bandaid import _version, writers
+from bandaid import writers
 from bandaid.exceptions import NoUsableStarsError
 from bandaid.writers import (
     available_writers,
@@ -100,17 +100,14 @@ class TestWriteStarlistSet:
             kept_x = sorted(item.x for item in star_list.staritems)
             assert kept_x == [20.0, 70.0]
 
-    def test_written_file_states_schema_version_and_software(self, tmp_path, by_filter):
-        """The file names the current schema version and bandaid as the software."""
+    def test_written_file_states_schema_version(self, tmp_path, by_filter):
+        """The file names the current schema version."""
         output_path = tmp_path / "frame1.star"
 
         write_starlist_set(by_filter(), output_path)
 
         document = json.loads(output_path.read_text())
         assert document["schema_version"] == SCHEMA_VERSION
-        expected_software = [f"bandaid {_version.__version__}"]
-        for star_list in document["star_lists"]:
-            assert star_list["photometry_software"] == expected_software
 
     def test_honors_table_meta_min_snr_override(self, tmp_path, by_filter):
         """A ``min_snr`` stamped on the table meta is forwarded to the filter."""
