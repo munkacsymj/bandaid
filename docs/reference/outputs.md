@@ -35,7 +35,7 @@ tag of `AAVSO/public-utils` reads and upgrades those files.
 Per-list fields: `obs_time`, `site_lat`, `site_lon`, `site_elev`, `observer`,
 `filter`, `block_filter`, `exposure`, `tel_manufac`, `tel_model`, `tel_firmware`,
 `width`, `height`, `stack`, `adc_depth`, `largest_usable_adu_value`, `egain`,
-`bias` (written as null; bandaid does not fill it), `fwhm` (measured per frame
+`bias` (null unless the profile maps it), `fwhm` (measured per frame
 and filter), `refframe`, `photometry_software` (`["bandaid <version>"]`),
 `absolute_focus` (the focuser position from the header when the profile maps
 it, otherwise null), `staritems`. Each list's
@@ -61,8 +61,9 @@ its `peak_count` is finite and non-negative, its centroid is in bounds, its SNR
 is at least `source_selection.min_snr`, and it is not within `edge_margin_px` of a frame edge (see
 [Configuration](configuration.md)). The cuts apply per filter, so a filter can
 hold fewer stars than its siblings. A filter with no surviving star is omitted
-from the file and listed in `dropped_filters`; a frame with no surviving star in
-any filter is skipped.
+from the file and listed in `dropped_filters`, and so is an `L4` list whose gain
+could not be computed because no star is positive in all three colour channels;
+a frame with no surviving star in any filter is skipped.
 
 Contaminated targets are dropped once at batch preparation, so they have no row
 in any frame and no column records them. `centroid_drift`, `snr`, `airmass` and
@@ -170,7 +171,7 @@ Columns are `QA_MANIFEST_COLUMNS`, in this order.
 | `solve_offset_deg`    | Degrees between the solved center and the frame's own header center; blank if no WCS solved.                                                                                                                                                                                                   |
 | `n_good_stars`        | Stars surviving the quality cuts in the representative channel (`L4` if present, else the first filter). Not the row count of every filter.                                                                                                                                                    |
 | `n_snr20`             | Subset of `n_good_stars` with `snr >= 20`; blank without an `snr` column.                                                                                                                                                                                                                      |
-| `dropped_filters`     | Semicolon-joined filters omitted from the `.star` file because no star survived (for example `TR;TB`); empty if none.                                                                                                                                                                          |
+| `dropped_filters`     | Semicolon-joined filters omitted from the `.star` file because no star survived or the gain was not finite (for example `TR;TB`); empty if none.                                                                                                                                               |
 | `n_centroid_drift`    | Stars with the `centroid_drift` flag set. Diagnostic only; no row is dropped.                                                                                                                                                                                                                  |
 | `n_drift_rejected`    | Subset of `n_centroid_drift` that also passes `good_star_mask`.                                                                                                                                                                                                                                |
 | `n_forced_measured`   | Forced targets with a surviving measurement in the representative channel, matched by sky position; blank without forced targets.                                                                                                                                                              |

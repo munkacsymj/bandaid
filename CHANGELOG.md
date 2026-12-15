@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     schema's other value rules, such as a `site_lon` outside -180 to 180, a
     number written as a string in the user metadata file, or an `obs_time`
     with an offset other than UTC, is skipped with `StarListValidationError`.
+    An `L4` list whose gain could not be computed is left out of the file.
     The 1.0 schema package refuses `.star` files from earlier bandaid; the
     package at its `starlist-last-pre-1.0` tag reads them.
 - The QA manifest row of a frame skipped after it was measured now keeps the

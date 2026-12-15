@@ -134,7 +134,8 @@ def write_starlist_set(frame_result, output_path):
     dropped = [name for name in frame_result if name not in usable]
     if dropped:
         logger.warning(
-            "%s: dropping filter(s) %s with no stars surviving filtering; "
+            "%s: dropping filter(s) %s with no stars surviving filtering or "
+            "no finite gain; "
             "writing the %d surviving filter(s)",
             output_path.name,
             ", ".join(dropped),
