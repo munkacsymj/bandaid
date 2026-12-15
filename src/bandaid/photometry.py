@@ -1600,8 +1600,6 @@ def _obs_time_utc_start(metadata, profile, time_zone):
     return when.replace(tzinfo=None).isoformat()
 
 
-# The schema's ``photometry_software`` entry for every StarList bandaid writes,
-# in the schema's "<name> <version>" form.
 PHOTOMETRY_SOFTWARE = f"bandaid {__version__}"
 
 # The StarList metadata keys the header map or the user must supply: every
@@ -1639,12 +1637,8 @@ def _check_output_metadata(metadata, file=None):
 
     Notes
     -----
-    The schema rejects a missing or null required value, or a malformed
-    observer code, for each frame, which would skip every frame without a
-    clear cause. The keys bandaid fills itself (``width``, ``height``,
-    ``filter``, ``fwhm``, ``staritems``, ``photometry_software``) are not
-    checked. Optional schema keys, such as ``stack`` and ``absolute_focus``,
-    may be left out and take their schema defaults.
+    The schema rejects these for each frame, which would skip every frame
+    without a clear cause.
     """
     bad = [key for key in _REQUIRED_USER_KEYS if metadata.get(key) is None]
     if bad:
@@ -1655,7 +1649,7 @@ def _check_output_metadata(metadata, file=None):
             f"--user-metadata"
         )
         raise FrameMetadataError(msg, file=file)
-    if not re.fullmatch(r"[A-Z]{2,7}", metadata["observer"]):
+    if not re.fullmatch(r"[A-Z]{2,7}", str(metadata["observer"])):
         msg = (
             f"the observer code {metadata['observer']!r} is not an AAVSO observer "
             f"code, which is 2 to 7 uppercase letters; give it as AAVSO issued "
@@ -1724,9 +1718,6 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         Required keys: obs_time, site_lat, site_lon, site_elev, observer,
         filter, block_filter, exposure, tel_manufac, tel_model, tel_firmware,
         adc_depth, largest_usable_adu_value, egain, width, height, refframe.
-        Optional keys such as stack and absolute_focus may be absent. Keys
-        that are not StarList fields are left out, and any
-        photometry_software entry is replaced by `PHOTOMETRY_SOFTWARE`.
     min_snr : float or None, optional
         Minimum SNR a star must have to survive, passed through to
         `good_star_mask`. If None (default), the module-level `MIN_SNR`
@@ -1746,6 +1737,11 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         -- a constraint `good_star_mask` does not mirror. Translated from the
         pydantic ``ValidationError`` so the batch loop skips the frame instead
         of aborting the run.
+
+    Notes
+    -----
+    Keys that are not StarList fields are dropped, and ``photometry_software``
+    is set to `PHOTOMETRY_SOFTWARE`.
     """
     good = good_star_mask(eloy_table, metadata, min_snr=min_snr)
     if not np.any(good):
