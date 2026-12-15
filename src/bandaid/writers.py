@@ -58,7 +58,7 @@ def usable_filters(frame_result):
     -------
     list of str
         The filters, in ``frame_result`` order, whose table has at least one
-        `~bandaid.photometry.good_star_mask` survivor.
+        `~bandaid.photometry.good_star_mask` survivor and a finite ``egain``.
 
     Notes
     -----
@@ -66,12 +66,16 @@ def usable_filters(frame_result):
     the QA manifest's ``dropped_filters`` column: a filter with no survivor
     is dropped from the ``.star`` output, and a frame with no usable filter
     at all is skipped. A ``min_snr`` stamped on a table's ``meta`` is applied
-    to that filter, so the answer matches what the writer would record.
+    to that filter, so the answer matches what the writer would record. The
+    L4 gain is NaN when no star is positive in all three channels (see
+    `~bandaid.photometry.l4_effective_egain`), which the schema refuses, so
+    that list is dropped rather than the frame.
     """
     return [
         filter_name
         for filter_name, table in frame_result.items()
-        if np.any(
+        if np.isfinite(table.meta["full_image_meta"]["egain"])
+        and np.any(
             good_star_mask(
                 table, table.meta["full_image_meta"], min_snr=table.meta.get("min_snr")
             )
