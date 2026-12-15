@@ -94,11 +94,16 @@ are left out of the `.star` file.
 
 The preparation frame is checked first: a required key that is absent or null
 in its metadata, after `--user-metadata` is applied, stops the run with a
-`FrameMetadataError` that lists the keys, and so does an `observer` that is not
-2 to 7 uppercase letters, the form of an AAVSO observer code. A key mapped to a header
-keyword a later frame lacks resolves to null on that frame. For `obs_time` and the
-site keys that is a `FrameMetadataError` (no parseable time, or no airmass), which
-skips the frame; for any other key the frame is skipped with
+`FrameMetadataError` that lists the keys. A key mapped to a header keyword a
+later frame lacks resolves to its `#` default, or to null if it has none, on
+that frame. An optional key (`stack`, `absolute_focus`) is then written as that
+value and the frame is kept. For `obs_time` and the site keys a null is a
+`FrameMetadataError` (no parseable time, or no airmass), which skips the frame;
+for any other required key the frame is skipped with `StarListValidationError`.
+The schema's other value rules are not checked at the start either: a frame
+whose metadata breaks one, such as a `site_lon` outside -180 to 180, a
+`site_elev` above 9000 m, a number written as a string in the user metadata
+file, or an `obs_time` with an offset other than UTC, is skipped with
 `StarListValidationError`.
 
 ## `header_match` and detection
@@ -199,8 +204,9 @@ whatever the headers do not: for the bundled `Seestar50` profile that is
 
 is the minimum ([getting started](../getting_started.md#observer-and-site)); a
 profile whose headers also lack the site position adds `site_lat` and `site_lon`.
-`observer` is the AAVSO observer code as AAVSO issued it: 2 to 7 uppercase
-letters.
+`observer` is the AAVSO observer code as AAVSO issued it, 2 to 7 uppercase
+letters; any other value stops the run at the start with a
+`FrameMetadataError`.
 
 For a profile with `"obs_time_zone": "local"`:
 

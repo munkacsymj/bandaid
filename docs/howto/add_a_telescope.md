@@ -113,10 +113,8 @@ A minimal profile for a telescope whose header is already ICRS:
 
 Replace `photometry_faint_mag_limit`, `max_plane_rms_pix`, `pixscale`,
 `fov_rad` and `egain` with your measured values, and the keyword names with the
-ones your headers use. `stack` is optional, as is `absolute_focus` (the
-focuser position); leave either out if your headers do not record it. The
-`header_map` directives and `header_match` are in the
-[reference](../reference/instrument_profiles.md).
+ones your headers use. The `header_map` directives and
+`header_match` are in the [reference](../reference/instrument_profiles.md).
 Omitted keys take their defaults, so leave the detection and PSF knobs out until
 you have a reason to tune them.
 
@@ -134,12 +132,10 @@ A telescope whose header carries the site can map `site_lat`, `site_lon` and
 `site_elev` or `observer`, which its headers lack
 (`src/bandaid/meta_json_files/Seestar50/profile.json`); supply those two with
 `--user-metadata`. The observer code usually comes from user metadata; a header
-that carries it can map it instead. It must be the AAVSO observer code as AAVSO
-issued it, 2 to 7 uppercase letters.
+that carries it can map it instead.
 
 A required key that is missing or null on the first frame the batch is prepared
-from stops the run at once with a `FrameMetadataError` that lists the keys; an
-observer code that is not 2 to 7 uppercase letters stops it the same way.
+from stops the run at once with a `FrameMetadataError` that lists the keys.
 
 `max_plane_rms_pix` is the largest rms, in pixels, of the plane that places the
 faint stars on each frame (see

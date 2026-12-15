@@ -28,19 +28,17 @@ for star_list in star_set.star_lists:
     print(star_list.filter, len(star_list.staritems), "stars")
 ```
 
-The schema package reads files of schema 1.0.0 and later only. `.star` files
-written by earlier bandaid versions are refused with
-`UnsupportedSchemaVersionError`; to read or upgrade them, install the package
-from the `starlist-last-pre-1.0` tag of `AAVSO/public-utils` (see the schema's
-README).
+The schema package reads only schema 1.0.0 and later, so it refuses a `.star`
+file written by an earlier bandaid; the package at the `starlist-last-pre-1.0`
+tag of `AAVSO/public-utils` reads and upgrades those files.
 
 Per-list fields: `obs_time`, `site_lat`, `site_lon`, `site_elev`, `observer`,
 `filter`, `block_filter`, `exposure`, `tel_manufac`, `tel_model`, `tel_firmware`,
 `width`, `height`, `stack`, `adc_depth`, `largest_usable_adu_value`, `egain`,
-`fwhm` (measured per frame and filter), `refframe`, `photometry_software`
-(`["bandaid <version>"]`), `absolute_focus` (the focuser position from the header
-when the profile maps it, otherwise null), `staritems`. `observer` is the AAVSO
-observer code, 2 to 7 uppercase letters. Each list's
+`bias` (written as null; bandaid does not fill it), `fwhm` (measured per frame
+and filter), `refframe`, `photometry_software` (`["bandaid <version>"]`),
+`absolute_focus` (the focuser position from the header when the profile maps
+it, otherwise null), `staritems`. Each list's
 `egain` is the gain its channel was measured with; the `L4` list records a
 median effective gain (see [Instrument profiles](instrument_profiles.md)).
 
