@@ -11,6 +11,7 @@ default ``starlist`` writer still emits a valid ``StarListSet`` document.
 
 import json
 
+import numpy as np
 import pytest
 from aavso_starlist_schema import SCHEMA_VERSION, StarListSet
 
@@ -175,6 +176,23 @@ class TestWriteStarlistSet:
             "TR" in record.message and output_path.name in record.message
             for record in caplog.records
         )
+
+    def test_filter_without_a_gain_dropped_not_the_frame(self, tmp_path, by_filter):
+        """
+        A list whose gain is NaN is dropped; the rest still write.
+
+        The L4 gain is NaN when no star is positive in all three channels,
+        while an L4 star can still pass the star cuts.
+        """
+        output_path = tmp_path / "frame1.star"
+        frame_result = by_filter(filters=("TR", "L4"))
+        l4_meta = frame_result["L4"].meta
+        l4_meta["full_image_meta"] = {**l4_meta["full_image_meta"], "egain": np.nan}
+
+        write_starlist_set(frame_result, output_path)
+
+        star_list_set = StarListSet.model_validate_json(output_path.read_text())
+        assert len(star_list_set.star_lists) == 1
 
     def test_raises_only_when_no_filter_survives(self, tmp_path, by_filter):
         """Every filter empty keeps the frame-skip contract: raise, write nothing."""
