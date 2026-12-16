@@ -9,17 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Breaking: `.star` files follow AAVSO starlist schema 1.0.0, from
-    `AAVSO/public-utils`. Each list records `photometry_software` as
-    `bandaid <version>`, and the Seestar50 profile fills `absolute_focus` from
-    `FOCUSPOS`. Any observer code that is not 2 to 7 uppercase letters now
-    stops the run at the start. A frame whose metadata breaks one of the
-    schema's other value rules, such as a `site_lon` outside -180 to 180, a
-    number written as a string in the user metadata file, or an `obs_time`
-    with an offset other than UTC, is skipped with `StarListValidationError`.
-    An `L4` list whose gain could not be computed is left out of the file.
-    The 1.0 schema package refuses `.star` files from earlier bandaid; the
-    package at its `starlist-last-pre-1.0` tag reads them.
+- Breaking: `.star` files follow AAVSO starlist schema 1.0.0. A metadata key
+    that is neither a schema field nor one bandaid knows stops the run, and a
+    frame whose metadata breaks another schema rule is skipped.
 - The QA manifest row of a frame skipped after it was measured now keeps the
     frame's diagnostics instead of blanks (#160).
 - photutils 3.1.1 is now the minimum version. 3.1 is the first release with
