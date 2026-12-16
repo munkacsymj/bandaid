@@ -1177,7 +1177,8 @@ def prepare_batch(
         propagate the Gaia positions to the observation epoch. Also raised if
         a key the output schema requires (``observer`` or ``site_elev``, say)
         is missing or None in the prep frame's metadata after
-        ``user_specific_metadata`` is applied; the message names the keys.
+        ``user_specific_metadata`` is applied, or a key is neither an
+        output-schema field nor one bandaid reads; the message names the keys.
     ValueError
         If ``config.instrument_star_flags`` is True and the instrument names
         a star flagger that is not registered (see
