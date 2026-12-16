@@ -1800,7 +1800,7 @@ def qa_record_ok(file, by_filter, *, forced_targets=None, pointing_offset=None):
     )
     # An edge-of-frame or fully-masked annulus yields a NaN bkgd_count (see the
     # NaN contract in measure_photometry); keep those rows out of the median so
-    # one bad annulus cannot poison the frame's QA value.
+    # one bad annulus cannot ruin the frame's QA value.
     sky_median = None
     if "bkgd_count" in cols:
         bkgd = np.asarray(representative["bkgd_count"])

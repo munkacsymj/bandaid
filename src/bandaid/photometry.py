@@ -1701,7 +1701,7 @@ def _check_egain(metadata, file=None, channels=()):
     Notes
     -----
     egain feeds the photometry noise model; a None value would silently
-    poison every SNR downstream, so the frame fails here with a clear
+    corrupt every SNR downstream, so the frame fails here with a clear
     message instead. The one function serves the header, the user override
     in `prepare_image` and the per-frame channel check in `process_one_image`.
     """
@@ -3429,7 +3429,7 @@ def measure_photometry(
     tot_noise_bkgd = bkg_std[:, None] * np.sqrt(aperture_area)
     # NaN contract: a faint star whose annulus over-subtracts gives net_count < 0
     # (so sqrt yields NaN), and an edge-of-frame annulus can give a NaN
-    # background/std that poisons tot_noise and snr. These NaNs are *expected*
+    # background/std that makes tot_noise and snr NaN. These NaNs are *expected*
     # intermediates -- eloy_to_starlist drops such rows downstream (tot_count > 0,
     # finite count_err, in-bounds x/y) -- so suppress the corresponding
     # invalid/divide RuntimeWarnings here rather than letting them spam the logs

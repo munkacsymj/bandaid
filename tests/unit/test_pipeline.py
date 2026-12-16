@@ -1607,7 +1607,7 @@ class TestDetectStars:
         ``np.isnan`` alone lets an inf pixel through: ``np.std`` on a flat
         containing it returns NaN, the core selection comes back empty, and
         the empty-core guard silently sets ``core_std = 0``, returning a
-        normal-looking (but poisoned) detection list instead of raising or
+        normal-looking (but wrong) detection list instead of raising or
         excluding the pixel. The guard must catch non-finite pixels
         generally, and the fill median must be computed over the finite
         pixels only -- ``np.nanmedian`` passes +/-inf straight through.

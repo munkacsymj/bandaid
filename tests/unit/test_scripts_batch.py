@@ -914,7 +914,7 @@ class TestProcessBatchToDisk:
 
         Per the NaN contract in `bandaid.photometry.measure_photometry`, an
         edge-of-frame or fully-masked annulus yields NaN; one such star must not
-        poison the frame's QA value. Its net count is NaN too, since the
+        ruin the frame's QA value. Its net count is NaN too, since the
         background is subtracted from it.
         """
         result = by_filter()

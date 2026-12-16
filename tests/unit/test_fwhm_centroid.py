@@ -595,7 +595,7 @@ class TestFitOffsetPlane:
         )
 
     def test_non_finite_rows_are_excluded(self):
-        """A NaN CNN result does not poison the fit."""
+        """A NaN CNN result does not spoil the fit."""
         projected = _fit_stars(40)
         measured = _noisy_measurements(projected)
         measured[[0, 1]] = np.nan
