@@ -591,6 +591,24 @@ def test_process_non_object_metadata_is_clean_error(runner, tmp_path):
     assert "object" in result.output.lower()
 
 
+def test_process_ignores_underscore_keys_in_metadata(
+    runner, patched_photometer, tmp_path
+):
+    """A ``--user-metadata`` key starting with ``_`` is a comment, as in a profile."""
+    frame = tmp_path / "a.fit"
+    frame.write_bytes(b"")
+    meta = tmp_path / "meta.json"
+    meta.write_text(json.dumps({"observer": "MWC", "_note": "my site"}))
+
+    result = runner.invoke(
+        cli.main, ["process", str(frame), "--user-metadata", str(meta)]
+    )
+
+    assert result.exit_code == 0, result.output
+    metadata = patched_photometer.call_args.kwargs["user_specific_metadata"]
+    assert metadata == {"observer": "MWC"}
+
+
 def test_process_forced_targets_missing_column_is_clean_error(runner, tmp_path):
     """A forced-targets file missing a required column names it in the error."""
     frame = tmp_path / "a.fit"
