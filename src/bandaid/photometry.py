@@ -1599,8 +1599,6 @@ def _obs_time_utc_start(metadata, profile, time_zone):
     return when.replace(tzinfo=None).isoformat()
 
 
-PHOTOMETRY_SOFTWARE = f"bandaid {__version__}"
-
 # The StarList metadata keys the header map or the user must supply: every
 # required schema field except the ones bandaid fills itself. Optional fields
 # may be absent and take their schema defaults. Derived from the schema so a
@@ -1764,7 +1762,7 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
     The keys bandaid reads itself or the bundled profiles map
     (`_NON_STARLIST_KEYS`) are dropped; any other key goes to the schema,
     which refuses one that is not a StarList field. ``photometry_software``
-    is set to `PHOTOMETRY_SOFTWARE`.
+    is set to ``["bandaid <version>"]``.
     """
     good = good_star_mask(eloy_table, metadata, min_snr=min_snr)
     if not np.any(good):
@@ -1775,7 +1773,7 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
             eloy_table[good],
             metadata={
                 **{k: v for k, v in metadata.items() if k not in _NON_STARLIST_KEYS},
-                "photometry_software": [PHOTOMETRY_SOFTWARE],
+                "photometry_software": [f"bandaid {__version__}"],
             },
         )
     except ValidationError as exc:
