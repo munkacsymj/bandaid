@@ -205,8 +205,8 @@ whatever the headers do not: for the bundled `Seestar50` profile that is
 is the minimum ([getting started](../getting_started.md#observer-and-site)); a
 profile whose headers also lack the site position adds `site_lat` and `site_lon`.
 `observer` is the AAVSO observer code as AAVSO issued it, 2 to 7 uppercase
-letters; any other value stops the run at the start with a
-`FrameMetadataError`.
+letters; the schema refuses any other value, so every frame is skipped with
+`StarListValidationError`.
 
 For a profile with `"obs_time_zone": "local"`:
 

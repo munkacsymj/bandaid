@@ -11,7 +11,6 @@ resulting tables into a ``StarList``.
 import contextlib
 import io
 import logging
-import re
 import warnings
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -1631,9 +1630,8 @@ def _check_output_metadata(metadata, file=None):
     Raises
     ------
     FrameMetadataError
-        If a key the output schema requires is absent or None, or the observer
-        code is not 2 to 7 uppercase letters. The message names the keys or
-        the code.
+        If a key the output schema requires is absent or None. The message
+        names the keys.
 
     Notes
     -----
@@ -1647,13 +1645,6 @@ def _check_output_metadata(metadata, file=None):
             f"required output keys: {', '.join(sorted(bad))}; map them in the "
             f"instrument profile's header_map or supply them with "
             f"--user-metadata"
-        )
-        raise FrameMetadataError(msg, file=file)
-    if not re.fullmatch(r"[A-Z]{2,7}", str(metadata["observer"])):
-        msg = (
-            f"the observer code {metadata['observer']!r} is not an AAVSO observer "
-            f"code, which is 2 to 7 uppercase letters; give it as AAVSO issued "
-            f"it with --user-metadata"
         )
         raise FrameMetadataError(msg, file=file)
 

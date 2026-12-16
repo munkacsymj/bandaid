@@ -1198,20 +1198,6 @@ class TestPrepareBatch:
 
         scripts.prepare_batch("frame1.fits", cnn=object())
 
-    @pytest.mark.parametrize("observer", ["abc", "A", "ABCDEFGH"])
-    def test_observer_code_not_two_to_seven_capitals_fails_early(
-        self, mocker, observer
-    ):
-        """An observer code the output schema refuses stops the run at the start."""
-        _patch_prep(mocker, metadata=_batch_metadata())
-
-        with pytest.raises(FrameMetadataError, match="uppercase"):
-            scripts.prepare_batch(
-                "frame1.fits",
-                cnn=object(),
-                user_specific_metadata={"observer": observer},
-            )
-
     def test_bad_pointing_labeled_with_prep_file(self, mocker):
         """
         A bad pointing fails as a metadata error naming the prep frame.
