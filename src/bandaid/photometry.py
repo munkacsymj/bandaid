@@ -1648,8 +1648,8 @@ def _check_output_metadata(metadata, file=None):
     ------
     FrameMetadataError
         If a key the output schema requires is absent or None, or a key is
-        neither a star-list field nor in `_NON_STARLIST_KEYS`. The message
-        names the keys.
+        neither a star-list field nor in `_NON_STARLIST_KEYS` and does not
+        start with ``_``. The message names the keys.
 
     Notes
     -----
@@ -1666,7 +1666,9 @@ def _check_output_metadata(metadata, file=None):
         )
         raise FrameMetadataError(msg, file=file)
     if unknown := sorted(
-        set(metadata) - set(StarList.model_fields) - _NON_STARLIST_KEYS
+        key
+        for key in set(metadata) - set(StarList.model_fields) - _NON_STARLIST_KEYS
+        if not key.startswith("_")
     ):
         msg = (
             f"unknown metadata keys: {', '.join(unknown)}; check the spelling in "
@@ -1758,9 +1760,10 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
     Notes
     -----
     The keys bandaid reads itself or the bundled profiles map
-    (`_NON_STARLIST_KEYS`) are dropped; any other key goes to the schema,
-    which refuses one that is not a StarList field. ``photometry_software``
-    is set to ``["bandaid <version>"]``.
+    (`_NON_STARLIST_KEYS`) and keys starting with ``_``, which are comments,
+    are dropped; any other key goes to the schema, which refuses one that is
+    not a StarList field. ``photometry_software`` is set to
+    ``["bandaid <version>"]``.
     """
     good = good_star_mask(eloy_table, metadata, min_snr=min_snr)
     if not np.any(good):
@@ -1770,7 +1773,11 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         return StarList.from_table(
             eloy_table[good],
             metadata={
-                **{k: v for k, v in metadata.items() if k not in _NON_STARLIST_KEYS},
+                **{
+                    k: v
+                    for k, v in metadata.items()
+                    if k not in _NON_STARLIST_KEYS and not k.startswith("_")
+                },
                 "photometry_software": [f"bandaid {__version__}"],
             },
         )
