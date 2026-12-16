@@ -774,6 +774,14 @@ class TestEloyToStarlist:
         with pytest.raises(StarListValidationError, match="dec"):
             eloy_to_starlist(table, starlist_metadata)
 
+    def test_unknown_key_reaches_the_schema(self, by_filter):
+        """A key that is neither a star-list field nor one bandaid reads is refused."""
+        table = by_filter(("TG",))["TG"]
+        metadata = {**table.meta["full_image_meta"], "absolut_focus": 1500.0}
+
+        with pytest.raises(StarListValidationError, match="absolut_focus"):
+            eloy_to_starlist(table, metadata)
+
     def test_contaminated_rows_excluded(self, eloy_table, starlist_metadata):
         """A ``contaminated`` column drops flagged rows even when otherwise good."""
         good = {

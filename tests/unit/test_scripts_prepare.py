@@ -1198,6 +1198,18 @@ class TestPrepareBatch:
 
         scripts.prepare_batch("frame1.fits", cnn=object())
 
+    def test_unknown_metadata_key_fails_early(self, mocker):
+        """A key neither the output schema nor bandaid knows stops the run."""
+        _patch_prep(mocker, metadata=_batch_metadata())
+
+        with pytest.raises(FrameMetadataError, match="absolut_focus") as excinfo:
+            scripts.prepare_batch(
+                "frame1.fits",
+                cnn=object(),
+                user_specific_metadata={"absolut_focus": 1500.0},
+            )
+        assert excinfo.value.file == "frame1.fits"
+
     def test_bad_pointing_labeled_with_prep_file(self, mocker):
         """
         A bad pointing fails as a metadata error naming the prep frame.
