@@ -55,6 +55,7 @@ Per-star fields (`staritems` rows):
 | `count_err`  | Uncertainty on `tot_count` from the noise model.                                                                                                     |
 | `bkgd_count` | Background counts per pixel: the sigma-clipped mean of the annulus.                                                                                  |
 | `peak_count` | Peak pixel value in the star's own channel within a box about 2 FWHM on a side centred on the centroid; for `L4`, the maximum of the three channels. |
+| `fwhm`       | Null: bandaid does not measure a per-star FWHM. The frame's value is the list's `fwhm`.                                                              |
 
 A star has a row only when `tot_count` and `count_err` are finite and positive,
 its `peak_count` is finite and non-negative, its centroid is in bounds, its SNR
