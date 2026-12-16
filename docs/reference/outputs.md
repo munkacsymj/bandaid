@@ -42,6 +42,10 @@ it, otherwise null), `staritems`. Each list's
 `egain` is the gain its channel was measured with; the `L4` list records a
 median effective gain (see [Instrument profiles](instrument_profiles.md)).
 
+The version in `photometry_software` is that of the installed package. In a
+development checkout it names the commit the environment was last built at,
+which can be older than the commit checked out.
+
 `obs_time` is the UTC start of the exposure; see
 [Observation time](instrument_profiles.md#observation-time).
 
