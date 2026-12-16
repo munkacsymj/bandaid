@@ -1209,6 +1209,14 @@ class TestPrepareBatch:
                 user_specific_metadata={"absolut_focus": 1500.0},
             )
 
+    def test_underscore_metadata_key_is_ignored(self, mocker):
+        """A key starting with ``_`` is a comment, as in a profile's header_map."""
+        _patch_prep(mocker, metadata=_batch_metadata())
+
+        scripts.prepare_batch(
+            "frame1.fits", cnn=object(), user_specific_metadata={"_note": "my site"}
+        )
+
     def test_bad_pointing_labeled_with_prep_file(self, mocker):
         """
         A bad pointing fails as a metadata error naming the prep frame.

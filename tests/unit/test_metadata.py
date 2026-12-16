@@ -762,6 +762,13 @@ class TestEloyToStarlist:
         with pytest.raises(StarListValidationError, match="absolut_focus"):
             eloy_to_starlist(table, metadata)
 
+    def test_underscore_key_is_left_out(self, by_filter):
+        """A key starting with ``_`` is a comment and does not reach the schema."""
+        table = by_filter(("TG",))["TG"]
+        metadata = {**table.meta["full_image_meta"], "_note": "my site"}
+
+        eloy_to_starlist(table, metadata)
+
     def test_contaminated_rows_excluded(self, eloy_table, starlist_metadata):
         """A ``contaminated`` column drops flagged rows even when otherwise good."""
         good = {
