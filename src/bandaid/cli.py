@@ -182,7 +182,9 @@ def _load_metadata(metadata_file):
     Returns
     -------
     dict
-        The parsed metadata, or an empty dict when ``--user-metadata`` is omitted.
+        The parsed metadata without the keys starting with ``_``, which are
+        comments as in a profile's ``header_map``; an empty dict when
+        ``--user-metadata`` is omitted.
 
     Raises
     ------
@@ -200,7 +202,7 @@ def _load_metadata(metadata_file):
     if not isinstance(data, dict):
         msg = "--user-metadata must be a JSON object"
         raise click.ClickException(msg)
-    return data
+    return {key: value for key, value in data.items() if not key.startswith("_")}
 
 
 #: Columns every forced-targets table must carry (after lowercasing). ``name``

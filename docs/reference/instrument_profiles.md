@@ -93,7 +93,9 @@ also maps, are not output-schema fields; they, `airmass`, `time_zone`, `ra`, `de
 `pixscale`, `fov_rad`, `bayerpat`, `roworder`, `xbayroff` and `ybayroff` are
 left out of the `.star` file. Any other key that is
 not an output-schema field, in the profile or in `--user-metadata`, stops the
-run at the start with a `FrameMetadataError` naming it.
+run at the start with a `FrameMetadataError` naming it. A key starting with `_`
+in the `--user-metadata` file is a comment and is ignored, as in the
+`header_map`.
 
 The preparation frame is checked first: a required key that is absent or null
 in its metadata, after `--user-metadata` is applied, stops the run with a
