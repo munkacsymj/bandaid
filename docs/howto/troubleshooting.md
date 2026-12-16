@@ -51,7 +51,7 @@ batch still finishes.
     instead, or one stamped in a clock-change hour (`ClockChangeError`)
     ([observation time](../reference/instrument_profiles.md#observation-time)).
 - `skipped: NoUsableStarsError` — stars were detected but none survived the quality
-    cuts, or none project at least `edge_margin_px` from an edge. Lower `min_snr`
+    cuts in a filter whose gain is finite, or none project at least `edge_margin_px` from an edge. Lower `min_snr`
     or `edge_margin_px` ([tune a run](tune_a_run.md)). When stars were
     measured, the QA manifest row keeps the frame's diagnostics, which usually
     show why.

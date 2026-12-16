@@ -108,21 +108,22 @@ def write_starlist_set(frame_result, output_path):
     Raises
     ------
     NoUsableStarsError
-        If no filter yields any usable stars, so there is nothing to write.
-        The batch loop records the frame as a skip.
+        If no filter with a finite gain yields any usable stars, so there is
+        nothing to write. The batch loop records the frame as a skip.
 
     Notes
     -----
-    A filter whose table yields *no* usable stars is dropped from the set
-    (with a warning naming the dropped filters) rather than failing the whole
-    frame -- with an SNR floor configured, an all-faint channel (e.g. TB on a
-    red-star field) is routine, and the surviving channels still carry good
-    data. ``StarListSet`` puts no per-filter requirement on its ``star_lists``,
-    so a partial set is schema-valid.
+    A filter whose table yields *no* usable stars, or whose gain is not
+    finite, is dropped from the set (with a warning naming the dropped
+    filters) rather than failing the whole frame -- with an SNR floor
+    configured, an all-faint channel (e.g. TB on a red-star field) is
+    routine, and the surviving channels still carry good data.
+    ``StarListSet`` puts no per-filter requirement on its ``star_lists``, so
+    a partial set is schema-valid.
     """
     usable = usable_filters(frame_result)
     if not usable:
-        msg = "no stars survived photometry filtering in any filter"
+        msg = "no stars survived photometry filtering in any filter with a finite gain"
         raise NoUsableStarsError(msg)
     star_lists = [
         eloy_to_starlist(

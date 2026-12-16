@@ -63,7 +63,7 @@ is at least `source_selection.min_snr`, and it is not within `edge_margin_px` of
 hold fewer stars than its siblings. A filter with no surviving star is omitted
 from the file and listed in `dropped_filters`, and so is an `L4` list whose gain
 could not be computed because no star is positive in all three color channels;
-a frame with no surviving star in any filter is skipped.
+a frame with no surviving star in any filter whose gain is finite is skipped.
 
 Contaminated targets are dropped once at batch preparation, so they have no row
 in any frame and no column records them. `centroid_drift`, `snr`, `airmass` and

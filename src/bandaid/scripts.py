@@ -2271,14 +2271,16 @@ class FrameResult:
         not it passes the quality cuts. A consumer that wants only the rows
         the ``.star`` writer keeps applies `good_star_mask` itself, as
         ``good_star_mask(table, table.meta["full_image_meta"],
-        min_snr=table.meta.get("min_snr"))``. A row's ``ra`` and ``dec`` are
+        min_snr=table.meta.get("min_snr"))``, and leaves out a filter whose
+        gain is not finite. A row's ``ra`` and ``dec`` are
         the ``float64`` values of ``prep.photometry_coords`` for its target,
         untouched, so they are an exact join key to the batch's targets; a
         copy that went through a text format such as CSV should be matched by
         tolerance instead.
     dropped_filters : tuple of str
         The filters of ``by_filter`` with no star surviving the quality cuts
-        (see `~bandaid.writers.usable_filters`); empty unless ``ok``.
+        or whose gain is not finite (see `~bandaid.writers.usable_filters`);
+        empty unless ``ok``.
     error : BaseException or None
         The error the frame was skipped or failed for; None when ``ok``.
     qa : dict
@@ -2398,10 +2400,10 @@ def process_frame(
     -----
     The frame is checked against the batch (`check_frame_consistency`),
     aligned and photometered (`process_one_image`), and reported ``skipped``
-    for `NoUsableStarsError` when no star survives the quality cuts in any
-    filter, keeping the diagnostics it computed. The default writer can still
-    raise `StarListValidationError` afterwards; a custom ``write_frame`` may
-    raise any `FrameError`.
+    for `NoUsableStarsError` when no filter has both a star surviving the
+    quality cuts and a finite gain, keeping the diagnostics it computed. The
+    default writer can still raise `StarListValidationError` afterwards; a
+    custom ``write_frame`` may raise any `FrameError`.
 
     A ``skipped`` or ``error`` result keeps its error and traceback, but the
     traceback's frames are cleared and the loaded frame is dropped, so holding
@@ -2454,7 +2456,10 @@ def process_frame(
             # Raised inside the try on purpose: a starless frame is an
             # expected per-frame failure and takes the same FrameError path as
             # the other skips below, so the outcome is final on return.
-            msg = "no stars survived photometry filtering in any filter"
+            msg = (
+                "no stars survived photometry filtering in any filter with a "
+                "finite gain"
+            )
             raise NoUsableStarsError(msg)  # noqa: TRY301
     except FrameError as exc:
         # Expected per-frame failure: report the skip.
@@ -2670,7 +2675,8 @@ def process_batch(
         ``{filter: Table}`` photometry result; in write-to-disk mode the value
         is the written output ``Path`` (the tables are not held in memory).
         Frames that raise a `FrameError` (too few stars, unsolvable WCS, no
-        star surviving the quality cuts in any filter, ...) are skipped with a
+        star surviving the quality cuts in any filter with a finite gain,
+        ...) are skipped with a
         logged warning and omitted from the result.
 
         In write-to-disk mode, unless ``write_manifest`` is False, a

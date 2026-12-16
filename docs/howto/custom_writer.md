@@ -35,8 +35,8 @@ photometer_frames(
 )
 ```
 
-A frame with no star passing the quality cuts in any filter is skipped before the
-writer is called; `bandaid.writers.usable_filters` is that rule. A writer may
+A frame with no star passing the quality cuts in any filter whose gain is finite
+is skipped before the writer is called; `bandaid.writers.usable_filters` is that rule. A writer may
 raise any `FrameError` to mark its frame as skipped.
 
 To reuse the `.star` row filtering, call `good_star_mask` or `eloy_to_starlist`
