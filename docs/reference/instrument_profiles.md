@@ -89,8 +89,10 @@ and `bias` may be mapped, left null or left out; the bundled profile pairs
 `"stack": "@STACKCNT"` with `"#stack": 1` and maps `absolute_focus` to
 `@FOCUSPOS`, the focuser position. `airmass` is derived from `ra`/`dec`, the site
 and `obs_time` unless mapped. `object` and `system_id`, which the bundled profile
-also maps, are not output-schema fields; keys that are not output-schema fields
-are left out of the `.star` file.
+also maps, are not output-schema fields; they, `airmass`, `time_zone` and the
+keys in the table above are left out of the `.star` file. Any other key that is
+not an output-schema field, in the profile or in `--user-metadata`, stops the
+run at the start with a `FrameMetadataError` naming it.
 
 The preparation frame is checked first: a required key that is absent or null
 in its metadata, after `--user-metadata` is applied, stops the run with a

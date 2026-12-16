@@ -1614,6 +1614,26 @@ _REQUIRED_USER_KEYS = tuple(
     if key not in _BANDAID_FILLED_KEYS and info.is_required()
 )
 
+# Frame metadata keys that are not star-list fields but are allowed: the ones
+# bandaid reads itself and the ones the bundled profiles map. They are left out
+# of the output; any other key goes to the schema, which refuses one it lacks.
+_NON_STARLIST_KEYS = frozenset(
+    {
+        "airmass",
+        "bayerpat",
+        "dec",
+        "fov_rad",
+        "object",
+        "pixscale",
+        "ra",
+        "roworder",
+        "system_id",
+        "time_zone",
+        "xbayroff",
+        "ybayroff",
+    }
+)
+
 
 def _check_output_metadata(metadata, file=None):
     """
@@ -1630,7 +1650,8 @@ def _check_output_metadata(metadata, file=None):
     Raises
     ------
     FrameMetadataError
-        If a key the output schema requires is absent or None. The message
+        If a key the output schema requires is absent or None, or a key is
+        neither a star-list field nor in `_NON_STARLIST_KEYS`. The message
         names the keys.
 
     Notes
@@ -1645,6 +1666,15 @@ def _check_output_metadata(metadata, file=None):
             f"required output keys: {', '.join(sorted(bad))}; map them in the "
             f"instrument profile's header_map or supply them with "
             f"--user-metadata"
+        )
+        raise FrameMetadataError(msg, file=file)
+    if unknown := sorted(
+        set(metadata) - set(StarList.model_fields) - _NON_STARLIST_KEYS
+    ):
+        msg = (
+            f"the metadata of the frame the batch is prepared from has keys that "
+            f"are not star-list fields: {', '.join(unknown)}; check the spelling "
+            f"in the instrument profile's header_map and in --user-metadata"
         )
         raise FrameMetadataError(msg, file=file)
 
@@ -1731,7 +1761,9 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
 
     Notes
     -----
-    Keys that are not StarList fields are dropped, and ``photometry_software``
+    The keys bandaid reads itself or the bundled profiles map
+    (`_NON_STARLIST_KEYS`) are dropped; any other key goes to the schema,
+    which refuses one that is not a StarList field. ``photometry_software``
     is set to `PHOTOMETRY_SOFTWARE`.
     """
     good = good_star_mask(eloy_table, metadata, min_snr=min_snr)
@@ -1742,7 +1774,7 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         return StarList.from_table(
             eloy_table[good],
             metadata={
-                **{k: v for k, v in metadata.items() if k in StarList.model_fields},
+                **{k: v for k, v in metadata.items() if k not in _NON_STARLIST_KEYS},
                 "photometry_software": [PHOTOMETRY_SOFTWARE],
             },
         )
