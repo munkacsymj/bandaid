@@ -38,8 +38,7 @@ batch still finishes.
     profile, map them in `header_map`. `InstrumentDetectionError`, a subclass,
     means the header matched no profile or several; pass `--instrument` or
     `--profile`. A key that is neither an output-schema field nor one bandaid
-    knows (often a misspelling, in the profile or in `--user-metadata`) also
-    stops the run; the message names it.
+    knows, often a misspelling, also stops the run; the message names it.
 - `skipped: FrameMetadataError` — the frame's observation time or airmass cannot
     be derived: a `header_map` directive points at a keyword the header lacks (an
     absent `@KEY` resolves to null) or its value is unparsable. A null behind any

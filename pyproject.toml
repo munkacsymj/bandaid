@@ -152,8 +152,7 @@ override-dependencies = ["numpy>=2.1"]
 # photutils for every environment and the git build would satisfy the bare
 # `photutils` dependency too, so the extra would not be opt-in.
 conflicts = [[{ extra = "photutils-release" }, { extra = "photutils-dev" }]]
-# Rebuild the editable install when the commit changes, so the version (and the
-# photometry_software it writes) names the commit checked out.
+# Rebuild the editable install on each commit, so photometry_software names it.
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true } }]
 
 [[tool.uv.index]]

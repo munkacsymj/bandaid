@@ -1612,9 +1612,8 @@ _REQUIRED_USER_KEYS = tuple(
     if key not in _BANDAID_FILLED_KEYS and info.is_required()
 )
 
-# Frame metadata keys that are not star-list fields but are allowed: the ones
-# bandaid reads itself and the ones the bundled profiles map. They are left out
-# of the output; any other key goes to the schema, which refuses one it lacks.
+# Metadata keys that are not star-list fields but that bandaid reads or the
+# bundled profiles map; they are left out of the output.
 _NON_STARLIST_KEYS = frozenset(
     {
         "airmass",
@@ -1670,9 +1669,8 @@ def _check_output_metadata(metadata, file=None):
         set(metadata) - set(StarList.model_fields) - _NON_STARLIST_KEYS
     ):
         msg = (
-            f"the metadata of the frame the batch is prepared from has keys that "
-            f"are not star-list fields: {', '.join(unknown)}; check the spelling "
-            f"in the instrument profile's header_map and in --user-metadata"
+            f"unknown metadata keys: {', '.join(unknown)}; check the spelling in "
+            f"the instrument profile's header_map and in --user-metadata"
         )
         raise FrameMetadataError(msg, file=file)
 
