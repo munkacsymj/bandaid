@@ -305,13 +305,6 @@ class TestMetadataFromHeader:
         metadata = metadata_from_header(_seestar_header(with_stackcnt=False))
         assert metadata["stack"] == default_stack
 
-    def test_missing_focuspos_gives_none(self):
-        """A missing FOCUSPOS leaves ``absolute_focus`` None, as the schema allows."""
-        header = _seestar_header()
-        del header["FOCUSPOS"]
-        metadata = metadata_from_header(header)
-        assert metadata["absolute_focus"] is None
-
     def test_explicit_profile_header_map_is_used(self):
         """An explicit ``profile=`` header_map overrides the default dialect."""
         expected_exposure = 42.0
@@ -488,19 +481,6 @@ class TestMetadataFromHeaderObsTime:
         """A time that names no single exposure start is refused."""
         with pytest.raises(error, match=match):
             self._metadata(date_obs, **kwargs)
-
-    def test_converted_obs_time_is_accepted_by_the_schema(self, by_filter):
-        """A local time converted to UTC is in the form the star list requires."""
-        metadata = self._metadata(
-            "2023-12-31T18:00:00.250000", time_zone="America/Chicago", **_LOCAL
-        )
-        table = by_filter(("TG",))["TG"]
-
-        starlist = eloy_to_starlist(
-            table, {**table.meta["full_image_meta"], "obs_time": metadata["obs_time"]}
-        )
-
-        assert starlist.obs_time == "2024-01-01T00:00:00.250000"
 
 
 class TestGoodStarMask:

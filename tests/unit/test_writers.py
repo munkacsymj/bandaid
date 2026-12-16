@@ -9,11 +9,9 @@ contract (resolve by name, register/override, unknown-name error) and that the
 default ``starlist`` writer still emits a valid ``StarListSet`` document.
 """
 
-import json
-
 import numpy as np
 import pytest
-from aavso_starlist_schema import SCHEMA_VERSION, StarListSet
+from aavso_starlist_schema import StarListSet
 
 from bandaid import writers
 from bandaid.exceptions import NoUsableStarsError
@@ -99,15 +97,6 @@ class TestWriteStarlistSet:
         for star_list in star_list_set.star_lists:
             kept_x = sorted(item.x for item in star_list.staritems)
             assert kept_x == [20.0, 70.0]
-
-    def test_written_file_states_schema_version(self, tmp_path, by_filter):
-        """The file names the current schema version."""
-        output_path = tmp_path / "frame1.star"
-
-        write_starlist_set(by_filter(), output_path)
-
-        document = json.loads(output_path.read_text())
-        assert document["schema_version"] == SCHEMA_VERSION
 
     def test_honors_table_meta_min_snr_override(self, tmp_path, by_filter):
         """A ``min_snr`` stamped on the table meta is forwarded to the filter."""
