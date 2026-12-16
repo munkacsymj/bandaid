@@ -104,7 +104,7 @@ value and the frame is kept. For `obs_time` and the site keys a null is a
 for any other required key the frame is skipped with `StarListValidationError`.
 The schema's other value rules are not checked at the start either: a frame
 whose metadata breaks one, such as a `site_lon` outside -180 to 180, a
-`site_elev` above 9000 m, a number written as a string in the user metadata
+`site_elev` above 9000 m, a `site_elev` written as a string in the user metadata
 file, or an `obs_time` with an offset other than UTC, is skipped with
 `StarListValidationError`.
 

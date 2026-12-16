@@ -42,7 +42,7 @@ elevation, so you supply both in a JSON file, say `site.json`:
 
 `observer` is your AAVSO observer code, in capitals as AAVSO issued it (2 to 7
 letters), and `site_elev` is the elevation of your
-site in metres above mean sea level. Any key in the file overrides the value
+site in meters above mean sea level. Any key in the file overrides the value
 read from the headers, so `site_lat` and `site_lon` (decimal degrees) can go
 there too if the telescope's own position is wrong.
 

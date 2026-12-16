@@ -28,10 +28,6 @@ for star_list in star_set.star_lists:
     print(star_list.filter, len(star_list.staritems), "stars")
 ```
 
-The schema package reads only schema 1.0.0 and later, so it refuses a `.star`
-file written by an earlier bandaid; the package at the `starlist-last-pre-1.0`
-tag of `AAVSO/public-utils` reads and upgrades those files.
-
 Per-list fields: `obs_time`, `site_lat`, `site_lon`, `site_elev`, `observer`,
 `filter`, `block_filter`, `exposure`, `tel_manufac`, `tel_model`, `tel_firmware`,
 `width`, `height`, `stack`, `adc_depth`, `largest_usable_adu_value`, `egain`,
@@ -66,7 +62,7 @@ is at least `source_selection.min_snr`, and it is not within `edge_margin_px` of
 [Configuration](configuration.md)). The cuts apply per filter, so a filter can
 hold fewer stars than its siblings. A filter with no surviving star is omitted
 from the file and listed in `dropped_filters`, and so is an `L4` list whose gain
-could not be computed because no star is positive in all three colour channels;
+could not be computed because no star is positive in all three color channels;
 a frame with no surviving star in any filter is skipped.
 
 Contaminated targets are dropped once at batch preparation, so they have no row
