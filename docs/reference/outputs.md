@@ -14,9 +14,11 @@ a name get a numeric suffix. `qa_manifest.csv` is written once per run unless
 
 ## `.star` files
 
-Each file is an [`StarListSet`](https://github.com/mwcraig/aavso-starlist-schema)
-JSON document with one `StarList` per filter: `TR`, `TG`, `TB`, and `L4` (omitted
-with `--no-build-l4`).
+Each file is a
+[`StarListSet`](https://github.com/AAVSO/public-utils/tree/main/schemas/starlist)
+JSON document, AAVSO starlist schema version 1.0.0 (recorded in the file's
+`schema_version`), with one `StarList` per filter: `TR`, `TG`, `TB`, and `L4`
+(omitted with `--no-build-l4`).
 
 ```python
 from aavso_starlist_schema import StarListSet
@@ -29,9 +31,16 @@ for star_list in star_set.star_lists:
 Per-list fields: `obs_time`, `site_lat`, `site_lon`, `site_elev`, `observer`,
 `filter`, `block_filter`, `exposure`, `tel_manufac`, `tel_model`, `tel_firmware`,
 `width`, `height`, `stack`, `adc_depth`, `largest_usable_adu_value`, `egain`,
-`fwhm` (measured per frame and filter), `refframe`, `staritems`. Each list's
+`bias` (null unless the profile maps it), `fwhm` (measured per frame
+and filter), `refframe`, `photometry_software` (`["bandaid <version>"]`),
+`absolute_focus` (the focuser position from the header when the profile maps
+it, otherwise null), `staritems`. Each list's
 `egain` is the gain its channel was measured with; the `L4` list records a
 median effective gain (see [Instrument profiles](instrument_profiles.md)).
+
+The version in `photometry_software` is that of the installed package. In a
+development checkout it names the commit the environment was last built at,
+which can be older than the commit checked out.
 
 `obs_time` is the UTC start of the exposure; see
 [Observation time](instrument_profiles.md#observation-time).
@@ -46,14 +55,16 @@ Per-star fields (`staritems` rows):
 | `count_err`  | Uncertainty on `tot_count` from the noise model.                                                                                                     |
 | `bkgd_count` | Background counts per pixel: the sigma-clipped mean of the annulus.                                                                                  |
 | `peak_count` | Peak pixel value in the star's own channel within a box about 2 FWHM on a side centred on the centroid; for `L4`, the maximum of the three channels. |
+| `fwhm`       | Null: bandaid does not measure a per-star FWHM. The frame's value is the list's `fwhm`.                                                              |
 
 A star has a row only when `tot_count` and `count_err` are finite and positive,
 its `peak_count` is finite and non-negative, its centroid is in bounds, its SNR
 is at least `source_selection.min_snr`, and it is not within `edge_margin_px` of a frame edge (see
 [Configuration](configuration.md)). The cuts apply per filter, so a filter can
 hold fewer stars than its siblings. A filter with no surviving star is omitted
-from the file and listed in `dropped_filters`; a frame with no surviving star in
-any filter is skipped.
+from the file and listed in `dropped_filters`, and so is an `L4` list whose gain
+could not be computed because no star is positive in all three color channels;
+a frame with no surviving star in any filter whose gain is finite is skipped.
 
 Contaminated targets are dropped once at batch preparation, so they have no row
 in any frame and no column records them. `centroid_drift`, `snr`, `airmass` and
@@ -161,7 +172,7 @@ Columns are `QA_MANIFEST_COLUMNS`, in this order.
 | `solve_offset_deg`    | Degrees between the solved center and the frame's own header center; blank if no WCS solved.                                                                                                                                                                                                   |
 | `n_good_stars`        | Stars surviving the quality cuts in the representative channel (`L4` if present, else the first filter). Not the row count of every filter.                                                                                                                                                    |
 | `n_snr20`             | Subset of `n_good_stars` with `snr >= 20`; blank without an `snr` column.                                                                                                                                                                                                                      |
-| `dropped_filters`     | Semicolon-joined filters omitted from the `.star` file because no star survived (for example `TR;TB`); empty if none.                                                                                                                                                                          |
+| `dropped_filters`     | Semicolon-joined filters omitted from the `.star` file because no star survived or the gain was not finite (for example `TR;TB`); empty if none.                                                                                                                                               |
 | `n_centroid_drift`    | Stars with the `centroid_drift` flag set. Diagnostic only; no row is dropped.                                                                                                                                                                                                                  |
 | `n_drift_rejected`    | Subset of `n_centroid_drift` that also passes `good_star_mask`.                                                                                                                                                                                                                                |
 | `n_forced_measured`   | Forced targets with a surviving measurement in the representative channel, matched by sky position; blank without forced targets.                                                                                                                                                              |

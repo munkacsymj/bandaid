@@ -53,7 +53,9 @@ dependencies = [
     # Zone names for a local-time instrument resolve without a system zone
     # database (Windows, the browser).
     "tzdata",
-    "aavso-starlist-schema @ git+https://github.com/mwcraig/aavso-starlist-schema.git"
+    # The starlist schema lives in the schemas/starlist subdirectory of the AAVSO
+    # public-utils repository and is not on PyPI; pin it to a tag.
+    "aavso-starlist-schema @ git+https://github.com/AAVSO/public-utils.git@aavso-starlist-schema-v1.0.0rc1#subdirectory=schemas/starlist"
 ]
 
 [project.optional-dependencies]
@@ -150,6 +152,8 @@ override-dependencies = ["numpy>=2.1"]
 # photutils for every environment and the git build would satisfy the bare
 # `photutils` dependency too, so the extra would not be opt-in.
 conflicts = [[{ extra = "photutils-release" }, { extra = "photutils-dev" }]]
+# Rebuild the editable install on each commit, so photometry_software names it.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true } }]
 
 [[tool.uv.index]]
 name = "pypi"

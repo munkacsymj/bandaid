@@ -48,6 +48,7 @@ from scipy.optimize import minimize
 from skimage.measure import label, regionprops
 from twirl import compute_wcs
 
+from ._version import __version__
 from .config import (
     ApertureConfig,
     CentroidConfig,
@@ -1599,18 +1600,35 @@ def _obs_time_utc_start(metadata, profile, time_zone):
 
 
 # The StarList metadata keys the header map or the user must supply: every
-# schema field except the ones bandaid computes per frame. Derived from the
-# schema so a field added upstream is checked without a change here.
-_BANDAID_FILLED_KEYS = frozenset({"width", "height", "filter", "fwhm", "staritems"})
+# required schema field except the ones bandaid fills itself. Optional fields
+# may be absent and take their schema defaults. Derived from the schema so a
+# required field added upstream is checked without a change here.
+_BANDAID_FILLED_KEYS = frozenset(
+    {"width", "height", "filter", "fwhm", "staritems", "photometry_software"}
+)
 _REQUIRED_USER_KEYS = tuple(
     key
     for key, info in StarList.model_fields.items()
     if key not in _BANDAID_FILLED_KEYS and info.is_required()
 )
-_OPTIONAL_USER_KEYS = tuple(
-    key
-    for key, info in StarList.model_fields.items()
-    if key not in _BANDAID_FILLED_KEYS and not info.is_required()
+
+# Metadata keys that are not star-list fields but that bandaid reads or the
+# bundled profiles map; they are left out of the output.
+_NON_STARLIST_KEYS = frozenset(
+    {
+        "airmass",
+        "bayerpat",
+        "dec",
+        "fov_rad",
+        "object",
+        "pixscale",
+        "ra",
+        "roworder",
+        "system_id",
+        "time_zone",
+        "xbayroff",
+        "ybayroff",
+    }
 )
 
 
@@ -1629,24 +1647,32 @@ def _check_output_metadata(metadata, file=None):
     Raises
     ------
     FrameMetadataError
-        If a key the output schema requires is absent or None, or an optional
-        key is absent. The message names the keys.
+        If a key the output schema requires is absent or None, or a key is
+        neither a star-list field nor in `_NON_STARLIST_KEYS` and does not
+        start with ``_``. The message names the keys.
 
     Notes
     -----
-    The schema rejects a missing key for the whole run and a null required value
-    for each frame, which would skip every frame without a clear cause. The
-    keys bandaid computes itself (``width``, ``height``, ``filter``, ``fwhm``,
-    ``staritems``) are not checked.
+    The schema rejects these for each frame, which would skip every frame
+    without a clear cause.
     """
     bad = [key for key in _REQUIRED_USER_KEYS if metadata.get(key) is None]
-    bad += [key for key in _OPTIONAL_USER_KEYS if key not in metadata]
     if bad:
         msg = (
             f"the metadata of the frame the batch is prepared from lacks "
             f"required output keys: {', '.join(sorted(bad))}; map them in the "
             f"instrument profile's header_map or supply them with "
             f"--user-metadata"
+        )
+        raise FrameMetadataError(msg, file=file)
+    if unknown := sorted(
+        key
+        for key in set(metadata) - set(StarList.model_fields) - _NON_STARLIST_KEYS
+        if not key.startswith("_")
+    ):
+        msg = (
+            f"unknown metadata keys: {', '.join(unknown)}; check the spelling in "
+            f"the instrument profile's header_map and in --user-metadata"
         )
         raise FrameMetadataError(msg, file=file)
 
@@ -1675,7 +1701,7 @@ def _check_egain(metadata, file=None, channels=()):
     Notes
     -----
     egain feeds the photometry noise model; a None value would silently
-    poison every SNR downstream, so the frame fails here with a clear
+    corrupt every SNR downstream, so the frame fails here with a clear
     message instead. The one function serves the header, the user override
     in `prepare_image` and the per-frame channel check in `process_one_image`.
     """
@@ -1708,8 +1734,8 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         Table meta must include fwhm.
     metadata : dict
         Dictionary of StarList metadata fields not available in the eloy table.
-        Required keys: site_lat, site_lon, site_elev, observer, filter,
-        block_filter, exposure, tel_manufac, tel_model, tel_firmware,
+        Required keys: obs_time, site_lat, site_lon, site_elev, observer,
+        filter, block_filter, exposure, tel_manufac, tel_model, tel_firmware,
         adc_depth, largest_usable_adu_value, egain, width, height, refframe.
     min_snr : float or None, optional
         Minimum SNR a star must have to survive, passed through to
@@ -1730,13 +1756,31 @@ def eloy_to_starlist(eloy_table, metadata, *, min_snr=None):
         -- a constraint `good_star_mask` does not mirror. Translated from the
         pydantic ``ValidationError`` so the batch loop skips the frame instead
         of aborting the run.
+
+    Notes
+    -----
+    The keys bandaid reads itself or the bundled profiles map
+    (`_NON_STARLIST_KEYS`) and keys starting with ``_``, which are comments,
+    are dropped; any other key goes to the schema, which refuses one that is
+    not a StarList field. ``photometry_software`` is set to
+    ``["bandaid <version>"]``.
     """
     good = good_star_mask(eloy_table, metadata, min_snr=min_snr)
     if not np.any(good):
         msg = "no stars survived photometry filtering"
         raise NoUsableStarsError(msg)
     try:
-        return StarList.from_table(eloy_table[good], metadata=metadata)
+        return StarList.from_table(
+            eloy_table[good],
+            metadata={
+                **{
+                    k: v
+                    for k, v in metadata.items()
+                    if k not in _NON_STARLIST_KEYS and not k.startswith("_")
+                },
+                "photometry_software": [f"bandaid {__version__}"],
+            },
+        )
     except ValidationError as exc:
         msg = f"starlist schema rejected the frame: {exc}"
         raise StarListValidationError(msg) from exc
@@ -3390,7 +3434,7 @@ def measure_photometry(
     tot_noise_bkgd = bkg_std[:, None] * np.sqrt(aperture_area)
     # NaN contract: a faint star whose annulus over-subtracts gives net_count < 0
     # (so sqrt yields NaN), and an edge-of-frame annulus can give a NaN
-    # background/std that poisons tot_noise and snr. These NaNs are *expected*
+    # background/std that makes tot_noise and snr NaN. These NaNs are *expected*
     # intermediates -- eloy_to_starlist drops such rows downstream (tot_count > 0,
     # finite count_err, in-bounds x/y) -- so suppress the corresponding
     # invalid/divide RuntimeWarnings here rather than letting them spam the logs

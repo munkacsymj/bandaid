@@ -217,6 +217,7 @@ def _seestar_header(*, with_stackcnt=True):
     header["NAXIS2"] = 1920
     if with_stackcnt:
         header["STACKCNT"] = 7
+    header["FOCUSPOS"] = 1625
     return header
 
 

@@ -104,7 +104,7 @@ class TestProcessBatch:
     def test_one_result_per_frame_with_shared_prep(self, mocker, by_filter):
         """Each frame is processed once with the same shared prep objects."""
         prep = _dummy_prep()
-        user_meta = {"observer": "abc"}
+        user_meta = {"observer": "ABC"}
         process_one_image = mocker.patch(
             "bandaid.scripts.process_one_image",
             return_value=by_filter(),
@@ -914,10 +914,12 @@ class TestProcessBatchToDisk:
 
         Per the NaN contract in `bandaid.photometry.measure_photometry`, an
         edge-of-frame or fully-masked annulus yields NaN; one such star must not
-        poison the frame's QA value.
+        ruin the frame's QA value. Its net count is NaN too, since the
+        background is subtracted from it.
         """
         result = by_filter()
         result["TR"]["bkgd_count"] = [np.nan, 7.0]
+        result["TR"]["tot_count"] = [np.nan, 300.0]
         patched_process_one_image(result)
 
         scripts.process_batch(

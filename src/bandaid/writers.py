@@ -32,7 +32,7 @@ list of Path``:
 import logging
 
 import numpy as np
-from aavso_starlist_schema import StarListSet
+from aavso_starlist_schema import SCHEMA_VERSION, StarListSet
 
 from .exceptions import NoUsableStarsError
 from .photometry import eloy_to_starlist, good_star_mask
@@ -58,7 +58,7 @@ def usable_filters(frame_result):
     -------
     list of str
         The filters, in ``frame_result`` order, whose table has at least one
-        `~bandaid.photometry.good_star_mask` survivor.
+        `~bandaid.photometry.good_star_mask` survivor and a finite ``egain``.
 
     Notes
     -----
@@ -66,12 +66,16 @@ def usable_filters(frame_result):
     the QA manifest's ``dropped_filters`` column: a filter with no survivor
     is dropped from the ``.star`` output, and a frame with no usable filter
     at all is skipped. A ``min_snr`` stamped on a table's ``meta`` is applied
-    to that filter, so the answer matches what the writer would record.
+    to that filter, so the answer matches what the writer would record. The
+    L4 gain is NaN when no star is positive in all three channels (see
+    `~bandaid.photometry.l4_effective_egain`), which the schema refuses, so
+    that list is dropped rather than the frame.
     """
     return [
         filter_name
         for filter_name, table in frame_result.items()
-        if np.any(
+        if np.isfinite(table.meta["full_image_meta"]["egain"])
+        and np.any(
             good_star_mask(
                 table, table.meta["full_image_meta"], min_snr=table.meta.get("min_snr")
             )
@@ -104,21 +108,22 @@ def write_starlist_set(frame_result, output_path):
     Raises
     ------
     NoUsableStarsError
-        If no filter yields any usable stars, so there is nothing to write.
-        The batch loop records the frame as a skip.
+        If no filter with a finite gain yields any usable stars, so there is
+        nothing to write. The batch loop records the frame as a skip.
 
     Notes
     -----
-    A filter whose table yields *no* usable stars is dropped from the set
-    (with a warning naming the dropped filters) rather than failing the whole
-    frame -- with an SNR floor configured, an all-faint channel (e.g. TB on a
-    red-star field) is routine, and the surviving channels still carry good
-    data. ``StarListSet`` puts no per-filter requirement on its ``star_lists``,
-    so a partial set is schema-valid.
+    A filter whose table yields *no* usable stars, or whose gain is not
+    finite, is dropped from the set (with a warning naming the dropped
+    filters) rather than failing the whole frame -- with an SNR floor
+    configured, an all-faint channel (e.g. TB on a red-star field) is
+    routine, and the surviving channels still carry good data.
+    ``StarListSet`` puts no per-filter requirement on its ``star_lists``, so
+    a partial set is schema-valid.
     """
     usable = usable_filters(frame_result)
     if not usable:
-        msg = "no stars survived photometry filtering in any filter"
+        msg = "no stars survived photometry filtering in any filter with a finite gain"
         raise NoUsableStarsError(msg)
     star_lists = [
         eloy_to_starlist(
@@ -130,13 +135,14 @@ def write_starlist_set(frame_result, output_path):
     dropped = [name for name in frame_result if name not in usable]
     if dropped:
         logger.warning(
-            "%s: dropping filter(s) %s with no stars surviving filtering; "
+            "%s: dropping filter(s) %s with no stars surviving filtering or "
+            "no finite gain; "
             "writing the %d surviving filter(s)",
             output_path.name,
             ", ".join(dropped),
             len(star_lists),
         )
-    star_list_set = StarListSet(star_lists=star_lists)
+    star_list_set = StarListSet(schema_version=SCHEMA_VERSION, star_lists=star_lists)
     output_path.write_text(star_list_set.model_dump_json(indent=2))
     return output_path
 

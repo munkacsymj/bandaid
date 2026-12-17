@@ -1190,6 +1190,33 @@ class TestPrepareBatch:
 
         scripts.prepare_batch("frame1.fits", cnn=object())
 
+    def test_optional_keys_may_be_absent(self, mocker):
+        """Optional schema keys such as ``stack`` may be left out entirely."""
+        metadata = _batch_metadata()
+        del metadata["stack"]
+        _patch_prep(mocker, metadata=metadata)
+
+        scripts.prepare_batch("frame1.fits", cnn=object())
+
+    def test_unknown_metadata_key_fails_early(self, mocker):
+        """A key neither the output schema nor bandaid knows stops the run."""
+        _patch_prep(mocker, metadata=_batch_metadata())
+
+        with pytest.raises(FrameMetadataError, match="absolut_focus"):
+            scripts.prepare_batch(
+                "frame1.fits",
+                cnn=object(),
+                user_specific_metadata={"absolut_focus": 1500.0},
+            )
+
+    def test_underscore_metadata_key_is_ignored(self, mocker):
+        """A key starting with ``_`` is a comment, as in a profile's header_map."""
+        _patch_prep(mocker, metadata=_batch_metadata())
+
+        scripts.prepare_batch(
+            "frame1.fits", cnn=object(), user_specific_metadata={"_note": "my site"}
+        )
+
     def test_bad_pointing_labeled_with_prep_file(self, mocker):
         """
         A bad pointing fails as a metadata error naming the prep frame.

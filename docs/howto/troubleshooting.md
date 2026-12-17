@@ -37,7 +37,8 @@ batch still finishes.
     ([getting started](../getting_started.md#observer-and-site)). With your own
     profile, map them in `header_map`. `InstrumentDetectionError`, a subclass,
     means the header matched no profile or several; pass `--instrument` or
-    `--profile`.
+    `--profile`. A key that is neither an output-schema field nor one bandaid
+    knows, often a misspelling, also stops the run; the message names it.
 - `skipped: FrameMetadataError` — the frame's observation time or airmass cannot
     be derived: a `header_map` directive points at a keyword the header lacks (an
     absent `@KEY` resolves to null) or its value is unparsable. A null behind any
@@ -49,7 +50,7 @@ batch still finishes.
     instead, or one stamped in a clock-change hour (`ClockChangeError`)
     ([observation time](../reference/instrument_profiles.md#observation-time)).
 - `skipped: NoUsableStarsError` — stars were detected but none survived the quality
-    cuts, or none project at least `edge_margin_px` from an edge. Lower `min_snr`
+    cuts in a filter whose gain is finite, or none project at least `edge_margin_px` from an edge. Lower `min_snr`
     or `edge_margin_px` ([tune a run](tune_a_run.md)). When stars were
     measured, the QA manifest row keeps the frame's diagnostics, which usually
     show why.

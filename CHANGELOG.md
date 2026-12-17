@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Breaking: `.star` files follow AAVSO starlist schema 1.0.0. A metadata key
+    that is neither a schema field nor one bandaid knows stops the run, and a
+    frame whose metadata breaks another schema rule is skipped.
 - The QA manifest row of a frame skipped after it was measured now keeps the
     frame's diagnostics instead of blanks (#160).
 - photutils 3.1.1 is now the minimum version. 3.1 is the first release with

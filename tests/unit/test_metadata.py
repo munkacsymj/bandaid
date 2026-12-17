@@ -14,6 +14,7 @@ from astropy.table import Table
 from astropy.time import Time
 from astropy.utils import iers
 
+from bandaid import _version
 from bandaid.config import SourceSelectionConfig
 from bandaid.exceptions import (
     ClockChangeError,
@@ -697,6 +698,38 @@ class TestEloyToStarlist:
         kept_x = sorted(item.x for item in starlist.staritems)
         assert kept_x == [20.0, 70.0]
 
+    def test_photometry_software_set_by_bandaid(self, by_filter):
+        """Metadata without ``photometry_software`` still yields bandaid's entry."""
+        table = by_filter(("TG",))["TG"]
+
+        starlist = eloy_to_starlist(table, table.meta["full_image_meta"])
+
+        assert starlist.photometry_software == [f"bandaid {_version.__version__}"]
+
+    def test_seestar_header_metadata_converts(self, by_filter):
+        """
+        Metadata resolved from a Seestar header makes a valid StarList.
+
+        The header map also yields keys that are not star-list fields (``ra``,
+        ``bayerpat``, ``object`` and the like), which the schema refuses, and
+        ``DATE-OBS`` is passed through with its fraction of a second.
+        """
+        header = _seestar_header()
+        header["DATE-OBS"] = "2026-10-09T01:21:38.860565"
+        metadata = {
+            **metadata_from_header(header),
+            "observer": "ABC",
+            "site_elev": 1600.0,
+            "filter": "TG",
+            "egain": SEESTAR_EGAIN["TG"],
+        }
+        table = by_filter(("TG",))["TG"]
+
+        starlist = eloy_to_starlist(table, metadata)
+
+        assert starlist.obs_time == "2026-10-09T01:21:38.860565"
+        assert starlist.absolute_focus == header["FOCUSPOS"]
+
     def test_schema_rejection_raises_frame_error(self, eloy_table, starlist_metadata):
         """
         A schema constraint the mask does not mirror costs the frame, not the batch.
@@ -720,6 +753,21 @@ class TestEloyToStarlist:
 
         with pytest.raises(StarListValidationError, match="dec"):
             eloy_to_starlist(table, starlist_metadata)
+
+    def test_unknown_key_reaches_the_schema(self, by_filter):
+        """A key that is neither a star-list field nor one bandaid reads is refused."""
+        table = by_filter(("TG",))["TG"]
+        metadata = {**table.meta["full_image_meta"], "absolut_focus": 1500.0}
+
+        with pytest.raises(StarListValidationError, match="absolut_focus"):
+            eloy_to_starlist(table, metadata)
+
+    def test_underscore_key_is_left_out(self, by_filter):
+        """A key starting with ``_`` is a comment and does not reach the schema."""
+        table = by_filter(("TG",))["TG"]
+        metadata = {**table.meta["full_image_meta"], "_note": "my site"}
+
+        eloy_to_starlist(table, metadata)
 
     def test_contaminated_rows_excluded(self, eloy_table, starlist_metadata):
         """A ``contaminated`` column drops flagged rows even when otherwise good."""
