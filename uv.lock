@@ -15,8 +15,8 @@ overrides = [{ name = "numpy", specifier = ">=2.1" }]
 
 [[package]]
 name = "aavso-starlist-schema"
-version = "0.1.dev163+g9202d273e"
-source = { git = "https://github.com/AAVSO/public-utils.git?subdirectory=schemas%2Fstarlist&rev=9202d273e584b330a58edc7ee439aff6ec817f84#9202d273e584b330a58edc7ee439aff6ec817f84" }
+version = "1.0.0rc1"
+source = { git = "https://github.com/AAVSO/public-utils.git?subdirectory=schemas%2Fstarlist&rev=aavso-starlist-schema-v1.0.0rc1#cd72199184ceb71339310093e80ac841570617a5" }
 dependencies = [
     { name = "astropy" },
     { name = "fire" },
@@ -295,7 +295,7 @@ types = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aavso-starlist-schema", git = "https://github.com/AAVSO/public-utils.git?subdirectory=schemas%2Fstarlist&rev=9202d273e584b330a58edc7ee439aff6ec817f84" },
+    { name = "aavso-starlist-schema", git = "https://github.com/AAVSO/public-utils.git?subdirectory=schemas%2Fstarlist&rev=aavso-starlist-schema-v1.0.0rc1" },
     { name = "astropy" },
     { name = "astroquery" },
     { name = "click" },

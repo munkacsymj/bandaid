@@ -54,8 +54,8 @@ dependencies = [
     # database (Windows, the browser).
     "tzdata",
     # The starlist schema lives in the schemas/starlist subdirectory of the AAVSO
-    # public-utils repository and is not on PyPI; pin it to a commit.
-    "aavso-starlist-schema @ git+https://github.com/AAVSO/public-utils.git@9202d273e584b330a58edc7ee439aff6ec817f84#subdirectory=schemas/starlist"
+    # public-utils repository and is not on PyPI; pin it to a tag.
+    "aavso-starlist-schema @ git+https://github.com/AAVSO/public-utils.git@aavso-starlist-schema-v1.0.0rc1#subdirectory=schemas/starlist"
 ]
 
 [project.optional-dependencies]
